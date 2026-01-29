@@ -1,0 +1,42 @@
+{
+  "number_of_shards": 1,
+  "number_of_replicas": 0,
+  "analysis": {
+    "filter": {
+      "synonym_filter": {
+        "type": "synonym",
+        "synonyms": [
+          "苹果手机,iPhone",
+          "iphone,iPhone",
+          "iPhone 15,iphone15",
+          "苹果,apple",
+          "手机,phone",
+          "智能手表,smart watch",
+          "蓝牙耳机,bluetooth earphone,bluetooth headphones"
+        ]
+      },
+      "pinyin_filter": {
+        "type": "pinyin",
+        "first_letter": "prefix",
+        "padding_char": " ",
+        "keep_full_pinyin": true,
+        "keep_joined_full_pinyin": true,
+        "keep_original": true
+      }
+    },
+    "analyzer": {
+      "ik_synonym_analyzer": {
+        "tokenizer": "ik_max_word",
+        "filter": ["synonym_filter"]
+      },
+      "pinyin_analyzer": {
+        "tokenizer": "ik_max_word",
+        "filter": ["pinyin_filter"]
+      },
+      "mixed_analyzer": {
+        "tokenizer": "ik_max_word",
+        "filter": ["synonym_filter", "pinyin_filter"]
+      }
+    }
+  }
+}

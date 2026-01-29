@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.manage.mapper.PmsProductMapper">
+    
+    <resultMap type="PmsProduct" id="PmsProductResult">
+        <result property="id"    column="id"    />
+        <result property="categoryId"    column="category_id"    />
+        <result property="name"    column="name"    />
+        <result property="subTitle"    column="sub_title"    />
+        <result property="pic"    column="pic"    />
+        <result property="albumPics"    column="album_pics"    />
+        <result property="price"    column="price"    />
+        <result property="originalPrice"    column="original_price"    />
+        <result property="stock"    column="stock"    />
+        <result property="sale"    column="sale"    />
+        <result property="description"    column="description"    />
+        <result property="specs"    column="specs"    />
+        <result property="publishStatus"    column="publish_status"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="brand"    column="brand"    />
+    </resultMap>
+
+    <sql id="selectPmsProductVo">
+        select id, category_id, name, sub_title, pic, album_pics, price, original_price, stock, sale, description, specs, publish_status, create_time, brand from pms_product
+    </sql>
+
+    <select id="selectPmsProductList" parameterType="PmsProduct" resultMap="PmsProductResult">
+        <include refid="selectPmsProductVo"/>
+        <where>  
+            <if test="categoryId != null "> and category_id = #{categoryId}</if>
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="publishStatus != null "> and publish_status = #{publishStatus}</if>
+            <if test="brand != null  and brand != ''"> and brand = #{brand}</if>
+        </where>
+    </select>
+    
+    <select id="selectPmsProductById" parameterType="Long" resultMap="PmsProductResult">
+        <include refid="selectPmsProductVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertPmsProduct" parameterType="PmsProduct" useGeneratedKeys="true" keyProperty="id">
+        insert into pms_product
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="categoryId != null">category_id,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="subTitle != null">sub_title,</if>
+            <if test="pic != null">pic,</if>
+            <if test="albumPics != null">album_pics,</if>
+            <if test="price != null">price,</if>
+            <if test="originalPrice != null">original_price,</if>
+            <if test="stock != null">stock,</if>
+            <if test="sale != null">sale,</if>
+            <if test="description != null">description,</if>
+            <if test="specs != null">specs,</if>
+            <if test="publishStatus != null">publish_status,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="brand != null">brand,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="categoryId != null">#{categoryId},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="subTitle != null">#{subTitle},</if>
+            <if test="pic != null">#{pic},</if>
+            <if test="albumPics != null">#{albumPics},</if>
+            <if test="price != null">#{price},</if>
+            <if test="originalPrice != null">#{originalPrice},</if>
+            <if test="stock != null">#{stock},</if>
+            <if test="sale != null">#{sale},</if>
+            <if test="description != null">#{description},</if>
+            <if test="specs != null">#{specs},</if>
+            <if test="publishStatus != null">#{publishStatus},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="brand != null">#{brand},</if>
+         </trim>
+    </insert>
+
+    <update id="updatePmsProduct" parameterType="PmsProduct">
+        update pms_product
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="subTitle != null">sub_title = #{subTitle},</if>
+            <if test="pic != null">pic = #{pic},</if>
+            <if test="albumPics != null">album_pics = #{albumPics},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="originalPrice != null">original_price = #{originalPrice},</if>
+            <if test="stock != null">stock = #{stock},</if>
+            <if test="sale != null">sale = #{sale},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="specs != null">specs = #{specs},</if>
+            <if test="publishStatus != null">publish_status = #{publishStatus},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="brand != null">brand = #{brand},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deletePmsProductById" parameterType="Long">
+        delete from pms_product where id = #{id}
+    </delete>
+
+    <delete id="deletePmsProductByIds" parameterType="String">
+        delete from pms_product where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

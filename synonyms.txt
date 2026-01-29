@@ -1,0 +1,7 @@
+苹果手机,iPhone
+iphone,iPhone
+iPhone 15,iphone15
+苹果,apple
+手机,phone
+智能手表,smart watch
+蓝牙耳机,bluetooth earphone,bluetooth headphones
