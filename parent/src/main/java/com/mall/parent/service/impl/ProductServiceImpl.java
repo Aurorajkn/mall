@@ -201,4 +201,35 @@ public class ProductServiceImpl implements ProductService {
         }
         return false;
     }
+
+    /**
+     * 恢复库存
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    @CacheEvict(value = "productDetail", key = "#productId")
+    public void restoreStock(Long productId, Integer quantity) {
+        if (productId == null || quantity == null || quantity <= 0) {
+            throw new BusinessException("商品ID和数量不能为空，且数量必须大于0");
+        }
+
+        // 1. 查询商品是否存在
+        PmsProduct product = productMapper.selectById(productId);
+        if (product == null) {
+            throw new BusinessException("商品不存在");
+        }
+
+        // 2. 使用乐观锁恢复库存
+        UpdateWrapper<PmsProduct> updateWrapper = new UpdateWrapper<>();
+        updateWrapper.eq("id", productId)
+                .setSql("stock = stock + " + quantity);  // 恢复库存
+
+        int updateCount = productMapper.update(null, updateWrapper);
+        if (updateCount == 0) {
+            // 更新失败，商品可能不存在
+            throw new BusinessException("库存恢复失败，请重试");
+        }
+
+        log.info("库存恢复成功，商品ID: {}, 恢复数量: {}", productId, quantity);
+    }
 }

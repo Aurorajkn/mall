@@ -46,6 +46,29 @@ spring:
     socket-timeout: 30s
     connection-timeout: 1s
 
+  # RabbitMQ配置
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    virtual-host: /
+    # 连接超时时间
+    connection-timeout: 10000
+    # 发布确认
+    publisher-confirm-type: correlated
+    # 发布返回
+    publisher-returns: true
+
+  # Sentinel配置
+  cloud:
+    sentinel:
+      transport:
+        dashboard: localhost:8090
+        port: 8081
+      # 开启Sentinel的自动初始化
+      eager: true
+
 # 激活的Profile，可通过环境变量 SPRING_PROFILES_ACTIVE 设置
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
@@ -62,6 +85,13 @@ mybatis-plus:
   configuration:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # 控制台打印SQL（仅开发环境）
     map-underscore-to-camel-case: true # 自动开启驼峰命名转换
+
+# 阿里云 OSS 配置
+alioss:
+  endpoint: oss-cn-chengdu.aliyuncs.com
+  accessKeyId: "YOUR_ALIYUN_ACCESS_KEY_ID"
+  accessKeySecret: "YOUR_ALIYUN_ACCESS_KEY_SECRET"
+  bucket-name: aurorajkn
 
 ---
 # 生产环境配置

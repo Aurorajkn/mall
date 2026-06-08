@@ -6,7 +6,7 @@
       </div>
       <div class="status-text">
         <div class="title">订单提交成功！去付款咯～</div>
-        <div class="sub">请在 <span class="time">29分59秒</span> 内完成支付，超时后将取消订单</div>
+        <div class="sub">请在 <span class="time">{{ minutes }}分{{ seconds }}秒</span> 内完成支付，超时后将取消订单</div>
         <div class="order-info">
           <span>订单号：{{ orderSn }}</span>
           <span class="amount">应付金额：<em>¥{{ totalAmount }}</em></span>
@@ -42,7 +42,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { CircleCheckFilled, ChatDotRound } from '@element-plus/icons-vue'
 import { mockPaymentSuccess } from '@/api/payment'
 import { ElMessage, ElLoading } from 'element-plus'
@@ -53,6 +53,74 @@ const router = useRouter()
 const route = useRoute()
 const orderSn = ref(route.query.orderSn || '2024011612345678')
 const totalAmount = ref(route.query.totalAmount || '8999.00')
+
+// 倒计时相关
+const totalSeconds = ref(30 * 60) // 30分钟
+const minutes = ref(Math.floor(totalSeconds.value / 60))
+const seconds = ref(totalSeconds.value % 60)
+let countdownTimer = null
+
+// 计算剩余时间
+const calculateRemainingTime = (createTime) => {
+  if (createTime) {
+    // 订单创建时间
+    const orderCreateTime = new Date(createTime).getTime()
+    // 30分钟超时时间（毫秒）
+    const timeout = 30 * 60 * 1000
+    // 当前时间
+    const now = new Date().getTime()
+    // 计算剩余时间（秒）
+    const remaining = Math.max(0, Math.floor((orderCreateTime + timeout - now) / 1000))
+    
+    totalSeconds.value = remaining
+    minutes.value = Math.floor(totalSeconds.value / 60)
+    seconds.value = totalSeconds.value % 60
+    
+    return remaining > 0
+  }
+  return true // 如果没有创建时间，使用默认的30分钟
+}
+
+// 启动倒计时
+const startCountdown = () => {
+  // 从URL参数中获取订单创建时间
+  const createTime = route.query.createTime
+  // 计算剩余时间
+  const hasTimeLeft = calculateRemainingTime(createTime)
+  
+  if (hasTimeLeft) {
+    countdownTimer = setInterval(() => {
+      if (totalSeconds.value > 0) {
+        totalSeconds.value--
+        minutes.value = Math.floor(totalSeconds.value / 60)
+        seconds.value = totalSeconds.value % 60
+      } else {
+        // 倒计时结束，清除定时器
+        clearInterval(countdownTimer)
+        // 可以在这里添加超时处理逻辑，比如跳转到订单列表页
+        ElMessage.warning('订单已超时，请重新下单')
+        router.push('/user/orders')
+      }
+    }, 1000)
+  } else {
+    // 已经超时
+    ElMessage.warning('订单已超时，请重新下单')
+    router.push('/user/orders')
+  }
+}
+
+// 生命周期钩子
+onMounted(() => {
+  // 组件挂载时启动倒计时
+  startCountdown()
+})
+
+onUnmounted(() => {
+  // 组件卸载时清除定时器，避免内存泄漏
+  if (countdownTimer) {
+    clearInterval(countdownTimer)
+  }
+})
 
 // 模拟支付
 const handleMockPay = async () => {

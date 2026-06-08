@@ -1,7 +1,9 @@
 package com.mall.parent.controller;
 
+import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.mall.parent.common.Result;
+import com.mall.parent.config.SentinelConfig;
 import com.mall.parent.entity.PmsProduct;
 import com.mall.parent.entity.es.EsProduct;
 import com.mall.parent.service.EsProductService;
@@ -30,6 +32,13 @@ public class ProductController {
     @Autowired
     private EsProductService esProductService;
 
+    @SentinelResource(
+            value = "productResource",
+            blockHandler = "defaultBlockHandler",
+            blockHandlerClass = SentinelConfig.class,
+            fallback = "defaultFallback",
+            fallbackClass = SentinelConfig.class
+    )
     @GetMapping("/{id}")
     public Result<PmsProduct> getProductInfo(@PathVariable Long id){
         log.info("获取商品信息，id={}",id);
@@ -37,6 +46,13 @@ public class ProductController {
         return Result.success(product);
     }
 
+    @SentinelResource(
+            value = "productResource",
+            blockHandler = "defaultBlockHandler",
+            blockHandlerClass = SentinelConfig.class,
+            fallback = "defaultFallback",
+            fallbackClass = SentinelConfig.class
+    )
     @GetMapping("/list")
     public Result<Page<PmsProduct>> getProductList(
             @RequestParam(defaultValue = "1") Integer pageNum,

@@ -5,6 +5,7 @@ import com.aliyun.oss.OSSClientBuilder;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
+import javax.annotation.PostConstruct;
 import java.io.InputStream;
 import java.util.UUID;
 import java.text.SimpleDateFormat;
@@ -13,20 +14,24 @@ import java.util.Date;
 @Component
 public class AliyunOssUtil {
 
-    @Value("${aliyun.oss.endpoint}")
+    @Value("${alioss.endpoint}")
     private String endpoint;
 
-    @Value("${aliyun.oss.accessKeyId}")
+    @Value("${alioss.access-key-id}")
     private String accessKeyId;
 
-    @Value("${aliyun.oss.accessKeySecret}")
+    @Value("${alioss.access-key-secret}")
     private String accessKeySecret;
 
-    @Value("${aliyun.oss.bucketName}")
+    @Value("${alioss.bucket-name}")
     private String bucketName;
 
-    @Value("${aliyun.oss.urlPrefix}")
     private String urlPrefix;
+    
+    @PostConstruct
+    public void init() {
+        this.urlPrefix = "https://" + bucketName + "." + endpoint + "/";
+    }
 
     /**
      * 上传文件并返回完整的 URL

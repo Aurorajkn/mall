@@ -87,6 +87,12 @@ spring:
         max-active: 8
         # #连接池最大阻塞等待时间（使用负值表示没有限制）
         max-wait: -1ms
+        
+alioss:
+  endpoint: oss-cn-chengdu.aliyuncs.com
+  accessKeyId: "YOUR_ALIYUN_ACCESS_KEY_ID"
+  accessKeySecret: "YOUR_ALIYUN_ACCESS_KEY_SECRET"
+  bucket-name: aurorajkn
 
 # token配置
 token:
@@ -134,5 +140,7 @@ xss:
   excludes: /system/notice
   # 匹配链接
   urlPatterns: /system/*,/monitor/*,/tool/*
-
+  
+  
+  
 

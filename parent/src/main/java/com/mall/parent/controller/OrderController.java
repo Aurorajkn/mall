@@ -1,8 +1,10 @@
 package com.mall.parent.controller;
 
 
+import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.mall.parent.common.Result;
 import com.mall.parent.common.UserContext;
+import com.mall.parent.config.SentinelConfig;
 import com.mall.parent.entity.OmsCartItem;
 import com.mall.parent.entity.OmsOrder;
 import com.mall.parent.entity.UmsAddress;
@@ -37,6 +39,13 @@ public class OrderController {
     }
 
 
+    @SentinelResource(
+            value = "orderResource",
+            blockHandler = "defaultBlockHandler",
+            blockHandlerClass = SentinelConfig.class,
+            fallback = "defaultFallback",
+            fallbackClass = SentinelConfig.class
+    )
     @PostMapping("/add")
     public Result<OmsOrder> addOrder(@RequestBody AddOrderRequest request){
         // 1.接收地址,商品信息,request
@@ -46,6 +55,13 @@ public class OrderController {
     }
     
     // 2.获取我的订单列表
+    @SentinelResource(
+            value = "orderResource",
+            blockHandler = "defaultBlockHandler",
+            blockHandlerClass = SentinelConfig.class,
+            fallback = "defaultFallback",
+            fallbackClass = SentinelConfig.class
+    )
     @GetMapping("/list")
     public Result<List<OrderDetailDTO>> getOrderList(){
         Long userId = UserContext.getUserId();
@@ -54,6 +70,13 @@ public class OrderController {
     }
     
     // 3.获取订单详情
+    @SentinelResource(
+            value = "orderResource",
+            blockHandler = "defaultBlockHandler",
+            blockHandlerClass = SentinelConfig.class,
+            fallback = "defaultFallback",
+            fallbackClass = SentinelConfig.class
+    )
     @GetMapping("/detail/{orderId}")
     public Result<OrderDetailDTO> getOrderDetail(@PathVariable Long orderId){
         Long userId = UserContext.getUserId();
@@ -62,6 +85,13 @@ public class OrderController {
     }
     
     // 4.确认收货
+    @SentinelResource(
+            value = "orderResource",
+            blockHandler = "defaultBlockHandler",
+            blockHandlerClass = SentinelConfig.class,
+            fallback = "defaultFallback",
+            fallbackClass = SentinelConfig.class
+    )
     @PostMapping("/confirm-receive/{orderId}")
     public Result<String> confirmReceive(@PathVariable Long orderId){
         log.info("确认收货,订单ID:{}",orderId);
@@ -70,6 +100,13 @@ public class OrderController {
     }
 
 
+    @SentinelResource(
+            value = "orderResource",
+            blockHandler = "defaultBlockHandler",
+            blockHandlerClass = SentinelConfig.class,
+            fallback = "defaultFallback",
+            fallbackClass = SentinelConfig.class
+    )
     @GetMapping("/num")
     public Result<List<Map<Integer, Integer>>> getUserOrder(){
         log.info("获取用户订单数量");

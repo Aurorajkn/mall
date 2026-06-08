@@ -2,6 +2,7 @@ package com.mall.parent.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.mall.parent.common.BusinessException;
+import com.mall.parent.config.RabbitMQConfig;
 import com.mall.parent.controller.OrderController;
 import com.mall.parent.entity.OmsCartItem;
 import com.mall.parent.entity.OmsOrder;
@@ -14,6 +15,7 @@ import com.mall.parent.mapper.OrderMapper;
 import com.mall.parent.service.OrderService;
 import com.mall.parent.service.ProductService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,6 +41,9 @@ public class OrderServiceImpl implements OrderService {
 
     @Autowired
     private ProductService productService;
+
+    @Autowired
+    private RabbitTemplate rabbitTemplate;
 
     @Override
     // 创建订单
@@ -125,6 +130,10 @@ public class OrderServiceImpl implements OrderService {
             }
             
             log.info("订单创建成功，订单ID: {}, 订单号: {}, 用户ID: {}", orderId, orderSn, userId);
+            
+            // 发送订单ID到RabbitMQ队列，用于处理超时订单
+            rabbitTemplate.convertAndSend(RabbitMQConfig.ORDER_EXCHANGE, RabbitMQConfig.ORDER_ROUTING_KEY, orderId.toString());
+            log.info("订单ID已发送到RabbitMQ队列，订单ID: {}", orderId);
             
             return order;
         } catch (BusinessException e) {
@@ -276,5 +285,43 @@ public class OrderServiceImpl implements OrderService {
             throw new BusinessException("用户ID不能为空");
         }
         return orderMapper.getUserOrderStatusCount(userId);
+    }
+
+    @Override
+    public OmsOrder getOrderById(Long orderId) {
+        if (orderId == null) {
+            throw new BusinessException("订单ID不能为空");
+        }
+        return orderMapper.selectById(orderId);
+    }
+
+    @Override
+    public List<OmsOrderItem> getOrderItemsByOrderId(Long orderId) {
+        if (orderId == null) {
+            throw new BusinessException("订单ID不能为空");
+        }
+        com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<OmsOrderItem> queryWrapper = new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<>();
+        queryWrapper.eq("order_id", orderId);
+        return orderItemMapper.selectList(queryWrapper);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void cancelOrder(Long orderId) {
+        if (orderId == null) {
+            throw new BusinessException("订单ID不能为空");
+        }
+        OmsOrder order = orderMapper.selectById(orderId);
+        if (order == null) {
+            throw new BusinessException("订单不存在");
+        }
+        // 只有待付款状态的订单可以取消
+        if (order.getStatus() != 0) {
+            throw new BusinessException("只有待付款的订单可以取消");
+        }
+        // 更新订单状态为已取消（状态5）
+        order.setStatus(5);
+        orderMapper.updateById(order);
+        log.info("订单已取消，订单ID: {}", orderId);
     }
 }

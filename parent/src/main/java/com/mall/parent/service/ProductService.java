@@ -50,4 +50,11 @@ public interface ProductService {
      */
     boolean updateProduct(PmsProduct product);
 
+    /**
+     * 恢复库存
+     * @param productId 商品ID
+     * @param quantity 恢复数量
+     */
+    void restoreStock(Long productId, Integer quantity);
+
 }

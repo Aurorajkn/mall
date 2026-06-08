@@ -23,6 +23,7 @@ import UserProfile from '../views/user/UserProfile.vue'
 import OrderDetail from '../views/user/OrderDetail.vue'
 import MyCollect from '../views/user/MyCollect.vue'
 import SearchResult from '../views/SearchResult.vue'
+import AiChat from '../views/AiChat.vue'
 import NotFound from '../views/404.vue'
 
 const routes = [
@@ -50,6 +51,7 @@ const routes = [
       { path: 'order-detail/:id', component: OrderDetail, meta: { title: '订单详情' } }
     ]
   },
+  { path: '/ai-chat', name: 'aiChat', component: AiChat, meta: { title: '智能导购' } },
   { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound }
 ]
 

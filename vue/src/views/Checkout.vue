@@ -167,13 +167,14 @@ const submitOrder = async () => {
     // 清空sessionStorage中的购物车数据
     sessionStorage.removeItem('checkoutItems')
     // 跳转到支付页面，使用replace防止用户通过后退按钮回到支付页面
-    setTimeout(() => {
-      // 从返回结果中获取订单信息
-      const orderId = result?.id || '1'
-      const orderSn = result?.orderSn || '2024011612345678'
-      const totalAmount = result?.totalAmount || totalPrice.value
-      router.replace(`/pay?orderId=${orderId}&orderSn=${orderSn}&totalAmount=${totalAmount}`)
-    }, 1500)
+      setTimeout(() => {
+        // 从返回结果中获取订单信息
+        const orderId = result?.id || '1'
+        const orderSn = result?.orderSn || '2024011612345678'
+        const totalAmount = result?.totalAmount || totalPrice.value
+        const createTime = result?.createTime || new Date().toISOString()
+        router.replace(`/pay?orderId=${orderId}&orderSn=${orderSn}&totalAmount=${totalAmount}&createTime=${createTime}`)
+      }, 1500)
   } catch (error) {
     ElMessage.error('提交订单失败：' + (error.message || '网络错误'))
     console.error('提交订单失败：', error)
